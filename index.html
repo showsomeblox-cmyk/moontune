@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moontune, a music player for Windows</title>
+<meta name="description" content="Moontune is a music player for Windows. It plays YouTube Music and the songs on your PC, in a window made of liquid glass.">
+<meta name="theme-color" content="#1a1448">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/Inter-800.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <canvas id="stars"></canvas>
+  <div class="glow"></div>
+  <svg id="moon" viewBox="-60 -60 120 120"><circle r="50" class="dark"/><path id="lit"/></svg>
+</div>
+
+<header>
+  <a class="brand" href="#dusk"><img src="img/icon.png" alt="" width="34" height="34">Moontune</a>
+  <a class="get" href="#dawn">Download</a>
+</header>
+
+<main>
+
+<section id="dusk" data-title="Dusk" data-cover="6">
+  <div class="opening">
+    <h1>Put your headphones on. We'll dim the sky.</h1>
+    <p class="lead">Moontune is a music player for Windows. It plays YouTube Music and the songs on your PC, in a window made of glass that takes its colours from whatever is playing.</p>
+    <div class="actions">
+      <a class="button" data-download>Download for Windows</a>
+      <span class="small">214 MB, 64-bit Windows</span>
+    </div>
+  </div>
+  <img class="window" src="img/app.webp" width="1440" height="908" alt="Moontune playing a song called Neon Orchard. The whole window is tinted magenta and violet like the song's cover.">
+</section>
+
+<section id="glass" data-title="Through the glass" data-cover="2">
+  <div class="text">
+    <h2>Real glass, or close to it</h2>
+    <p>The edges bend what's behind them. Light catches the corners. Buttons give a little when you press them, and tabs slide like drops of water.</p>
+    <p>Drag the glass around, or pick a cover to change the sky.</p>
+    <p class="small">You can change how clear, bouncy and shiny it is. On an older PC, turn it off and Moontune becomes a plain, light player.</p>
+  </div>
+  <div class="wall" id="wall">
+    <div class="covers" id="covers"></div>
+    <div class="lens" id="lens" tabindex="0" role="img" aria-label="A piece of glass. Drag it, or move it with the arrow keys.">
+      <strong id="lensTitle">Neon Orchard</strong><span id="lensArtist">The Night Buses</span>
+    </div>
+  </div>
+</section>
+
+<section id="orbit" data-title="8D orbit" data-cover="8">
+  <div class="text">
+    <h2>Sit in the middle of the song</h2>
+    <p>Immersive audio places speakers in front of you, beside you, behind you and above you. Pick a room: Surround, Cinema, Concert, Speakers, or 8D orbit, where the music slowly circles your head.</p>
+    <p>It works with any song. It's off until you turn it on.</p>
+    <button class="button" id="listen" aria-pressed="false">Hear something circle you</button>
+    <p class="small">Needs headphones. This is a small demo made in your browser, not Moontune's own sound.</p>
+  </div>
+  <div class="room">
+    <svg viewBox="-160 -160 320 320" role="img" aria-label="A sound moving in a circle around a listener's head">
+      <circle r="118" class="path"/>
+      <g class="head"><circle r="34"/><path d="M-9 -32 L0 -46 L9 -32"/><rect x="-43" y="-12" width="11" height="24" rx="5"/><rect x="32" y="-12" width="11" height="24" rx="5"/></g>
+      <g id="source"><circle r="22" class="halo"/><circle r="10"/></g>
+    </svg>
+    <img src="img/sound.webp" width="332" height="270" loading="lazy" alt="Moontune's Immersive audio settings: five rooms, a strength slider, Deep bass and Sparkle.">
+  </div>
+</section>
+
+<section id="midnight" data-title="Full moon" data-cover="0">
+  <div class="text wide">
+    <h2>Every word, right on time</h2>
+    <p>Lyrics follow the song line by line. Click a line to jump there. If they're missing or wrong, write your own.</p>
+  </div>
+  <img class="window" src="img/player.webp" width="1440" height="908" loading="lazy" alt="Moontune's full player, with a large cover on the left and lyrics on the right. The line being sung is lit up.">
+</section>
+
+<section id="month" data-title="Your month" data-cover="7">
+  <div class="text wide">
+    <h2>Your month, as a night sky</h2>
+    <p>Every day you listen gets its own moon. The more music, the fuller it is. At any time you can turn the month into four cards and send them to your friends.</p>
+  </div>
+  <div class="cards">
+    <img src="img/card-0.webp" width="720" height="900" loading="lazy" alt="Card: my song of December, Harbour Lights by Low Tide Radio">
+    <img src="img/card-1.webp" width="720" height="900" loading="lazy" alt="Card: my artist of December, Low Tide Radio">
+    <img src="img/card-2.webp" width="720" height="900" loading="lazy" alt="Card: a calendar where each day is a moon">
+    <img src="img/card-3.webp" width="720" height="900" loading="lazy" alt="Card: a round clock showing the hours with the most music">
+  </div>
+</section>
+
+<section id="hours" data-title="Small hours" data-cover="1">
+  <h2>And the everyday things</h2>
+  <dl>
+    <div><dt>Keep songs offline</dt><dd>Download as MP3, FLAC, Opus or M4A, with the cover and artist filled in.</dd></div>
+    <div><dt>Shape the sound</dt><dd>A ten-band equalizer you draw with the mouse, plus speed, pitch, reverb and deep bass.</dd></div>
+    <div><dt>Slow it down</dt><dd>One press for slowed or sped up. The song keeps playing while it changes.</dd></div>
+    <div><dt>Never touch the mouse</dt><dd>Press Ctrl and K, then type a song, a playlist or almost anything you want to do.</dd></div>
+    <div><dt>Shrink it</dt><dd>A mini player stays on top while you do something else.<img src="img/mini.webp" width="440" height="128" loading="lazy" alt="The mini player: a small bar with the cover, the song and its buttons"></dd></div>
+    <div><dt>Fall asleep to it</dt><dd>Set a timer, or tell it to stop when this song ends.</dd></div>
+  </dl>
+</section>
+
+<section id="dawn" data-title="Dawn" data-cover="10">
+  <h2>One more song. Then sleep. Probably.</h2>
+  <a class="button" data-download>Download Moontune 3.5.1</a>
+  <p class="small">214 MB, for 64-bit Windows. Tested on Windows 11.</p>
+  <ol>
+    <li>Open the file you downloaded.</li>
+    <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>. It says that because the installer isn't signed. Only do this if you got the file from someone you trust.</li>
+    <li>Click through, press <b>Finish</b>, and Moontune opens.</li>
+  </ol>
+  <footer>
+    <p>Made by friends, for friends. Moontune isn't connected to YouTube or Google. The songs, artists and covers on this page are made up.</p>
+  </footer>
+</section>
+
+</main>
+
+<div class="bar" id="bar">
+  <img id="barCover" src="img/cover-6.webp" alt="" width="46" height="46">
+  <div class="now"><strong id="barTitle">Dusk</strong><span>This page is a song</span></div>
+  <div class="controls">
+    <button id="prev" aria-label="Previous part"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM20 5v14L9.6 12z"/></svg></button>
+    <button id="play" aria-label="Play the page"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button id="next" aria-label="Next part"><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.4-7z"/></svg></button>
+  </div>
+  <div class="seek"><time id="clock">8:40 PM</time><input id="seek" type="range" min="0" max="1000" value="0" aria-label="How far through the page you are"><time>6:30 AM</time></div>
+</div>
+
+<svg width="0" height="0" aria-hidden="true" class="defs"><filter id="bend" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+  <feImage id="bendMap" result="map" x="0" y="0" preserveAspectRatio="none"/>
+  <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="soft"/>
+  <feDisplacementMap in="soft" in2="map" scale="74" xChannelSelector="R" yChannelSelector="G"/>
+</filter></svg>
+
+<script src="script.js"></script>
+</body>
+</html>
