@@ -81,12 +81,24 @@ section { padding: 0 var(--gutter); max-width: 1440px; margin: 0 auto 26vh }
 #source .halo { opacity: .18 }
 .room img { position: absolute; right: 0; bottom: -6%; width: min(300px, 46%); border-radius: 18px; box-shadow: 0 24px 60px rgba(6, 4, 30, .6), 0 0 0 1px rgba(255, 255, 255, .14) }
 
-/* ---- 5, month ---- */
+/* ---- 4, vibes ---- */
+#vibes { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: clamp(32px, 6vw, 96px); align-items: center }
+#vibes dl { grid-column: 1 / -1; margin-top: 0 }
+.stage { display: grid; gap: 22px; min-width: 0 }
+#bars { width: 100%; height: clamp(170px, 24vw, 290px); border-radius: 26px; background: linear-gradient(135deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+  box-shadow: inset 1.5px 1.5px 1px rgba(255, 255, 255, .40), inset -1px -1px 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(6, 4, 30, .4) }
+.pills { display: flex; flex-wrap: wrap; gap: 10px }
+.pills button { padding: 11px 19px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .10); box-shadow: inset 1px 1px 1px rgba(255, 255, 255, .34), inset -1px -1px 1px rgba(255, 255, 255, .12); font-weight: 500; font-size: 16px; cursor: pointer; transition: transform .4s cubic-bezier(.3, 2.2, .5, 1), background .2s }
+.pills button:hover { background: rgba(255, 255, 255, .19) }
+.pills button:active { transform: scale(.95) }
+.pills button[aria-pressed=true] { background: var(--moonlight); color: var(--ink); font-weight: 600 }
+
+/* ---- 6, month ---- */
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.6vw, 24px) }
 .cards img { border-radius: clamp(10px, 1.4vw, 20px); box-shadow: 0 30px 70px rgba(6, 4, 30, .5) }
 .cards img:nth-child(even) { translate: 0 34px }
 
-/* ---- 6, small hours ---- */
+/* ---- 7, small hours ---- */
 dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 44px clamp(28px, 5vw, 72px); margin-top: 56px }
 dt { font-weight: 800; font-size: 24px; letter-spacing: -.02em; line-height: 1.25; margin-bottom: 6px }
 dd { max-width: 40ch; color: var(--soft) }
@@ -129,7 +141,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; bord
   body { font-size: 17px }
   section { margin-bottom: 20vh }
   #dusk { padding-top: 33vh }
-  #glass, #orbit { grid-template-columns: 1fr }
+  #glass, #orbit, #vibes { grid-template-columns: 1fr }
   .text { max-width: none }
   .cards { grid-template-columns: 1fr 1fr }
   .lens { width: 236px; height: 100px; padding: 0 34px }

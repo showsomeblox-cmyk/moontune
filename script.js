@@ -128,14 +128,17 @@ function startAudio() {
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), out = ctx.createGain(), pan = ctx.createPanner(), echo = ctx.createDelay(1), back = ctx.createGain(), limit = ctx.createDynamicsCompressor();
   pan.panningModel = 'HRTF'; pan.distanceModel = 'linear'; pan.rolloffFactor = 0; echo.delayTime.value = 0.36; back.gain.value = 0.34; out.gain.value = 0;
   pan.connect(out); out.connect(limit); limit.connect(ctx.destination); echo.connect(back); back.connect(echo); echo.connect(pan);
-  return { ctx, out, pan, echo };
+  return { ctx, out, pan, echo, limit };
 }
 function note(midi) {
-  const { ctx, pan, echo } = audio, t = ctx.currentTime + 0.02, f = 440 * 2 ** ((midi - 69) / 12);
+  const { ctx, pan, echo } = audio; pluck(ctx, midi, [pan, echo]);
+}
+function pluck(ctx, midi, into) {
+  const t = ctx.currentTime + 0.02, f = 440 * 2 ** ((midi - 69) / 12);
   [[1, 0.20, 'triangle'], [2.001, 0.05, 'sine']].forEach(([k, v, type]) => {
     const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f * k;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + 1.3);
-    o.connect(g); g.connect(pan); g.connect(echo); o.start(t); o.stop(t + 1.4);
+    o.connect(g); into.forEach(n => g.connect(n)); o.start(t); o.stop(t + 1.4);
   });
 }
 function turn(t) {
@@ -149,6 +152,7 @@ function turn(t) {
 let seen = false;
 new IntersectionObserver(([e]) => { const was = seen || turning; seen = e.isIntersecting; if (seen && !was) requestAnimationFrame(turn); if (!seen && turning) listen(false); }).observe($('orbit'));
 function listen(on) {
+  if (on) visit(null);
   turning = on; $('listen').setAttribute('aria-pressed', on); $('listen').textContent = on ? 'Stop' : 'Hear something circle you';
   if (on) { audio = audio || startAudio(); audio.ctx.resume(); clearInterval(timer); step = 0; timer = setInterval(() => note(TUNE[step++ % TUNE.length]), 280); }
   if (!on) clearInterval(timer);
@@ -156,8 +160,77 @@ function listen(on) {
 }
 $('listen').onclick = () => listen(!turning);
 
+// ---------------- the same song, somewhere else ----------------
+// low and high: what gets through (Hz). wet: echo of the room, dry: the song itself, wow: how much the tape wobbles (s), dirt: distortion, hiss and pops: noise, loud: evens out the loudness.
+const VIBES = {
+  'As it was': { low: 20, high: 20000, q: 0.7, wet: 0, dry: 1, wow: 0, dirt: 0, hiss: 0, pops: 0, loud: 1 },
+  'Lo-fi tape': { low: 60, high: 3200, q: 0.8, wet: 0.05, dry: 1, wow: 0.0022, dirt: 0.6, hiss: 0.012, pops: 0, loud: 1.15 },
+  'Vinyl': { low: 45, high: 7500, q: 0.7, wet: 0, dry: 1, wow: 0.0008, dirt: 0.25, hiss: 0.003, pops: 0.5, loud: 1.1 },
+  'Old radio': { low: 480, high: 2500, q: 1.5, wet: 0.04, dry: 1, wow: 0.0002, dirt: 1, hiss: 0.016, pops: 0.06, loud: 1 },
+  'Underwater': { low: 25, high: 430, q: 2.2, wet: 0.6, dry: 0.8, wow: 0.0032, dirt: 0, hiss: 0, pops: 0, loud: 1.3 },
+  'Party next door': { low: 30, high: 190, q: 1.6, wet: 0.2, dry: 1, wow: 0, dirt: 0.1, hiss: 0, pops: 0, loud: 1.15 },
+  'Empty mall': { low: 240, high: 3200, q: 0.8, wet: 1.5, dry: 0.3, wow: 0.0002, dirt: 0.1, hiss: 0, pops: 0, loud: 3.6 },
+};
+let room = null, vibe = null, beat = 0, drum = 0;
+function buildVibes() {
+  audio = audio || startAudio(); const { ctx, limit } = audio, G = () => ctx.createGain(), F = (type, f) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; return n; };
+  const noise = (sec, f) => { const b = ctx.createBuffer(2, ctx.sampleRate * sec, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = f(i / d.length, i); } return b; };
+  const loop = (buffer, to) => { const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = true; s.connect(to); s.start(); };
+  const n = { bus: G(), wow: ctx.createDelay(0.1), depth: G(), sway: ctx.createOscillator(), hp: F('highpass', 20), lp: F('lowpass', 20000), lp2: F('lowpass', 20000), clean: G(), dirt: G(), bend: ctx.createWaveShaper(), dry: G(), wet: G(), hall: ctx.createConvolver(), hiss: G(), pops: G(), loud: G(), out: G(), eye: ctx.createAnalyser() };
+  n.wow.delayTime.value = 0.012; n.sway.frequency.value = 0.6; n.sway.connect(n.depth); n.depth.gain.value = 0; n.depth.connect(n.wow.delayTime); n.sway.start();
+  n.bend.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 3.2) * 0.62);
+  n.hall.buffer = noise(2.8, (x, i) => (i % 2 ? 1 : -1) * (Math.random() * 2 - 1) * (1 - x) ** 5 * 0.6);
+  n.bus.connect(n.wow); n.wow.connect(n.clean); n.wow.connect(n.bend); n.bend.connect(n.dirt); n.clean.connect(n.hp); n.dirt.connect(n.hp); n.hp.connect(n.lp); n.lp.connect(n.lp2);
+  n.lp2.connect(n.dry); n.lp2.connect(n.hall); n.hall.connect(n.wet); n.dry.connect(n.loud); n.wet.connect(n.loud); n.hiss.connect(n.loud); n.pops.connect(n.loud); n.loud.connect(n.out); n.out.connect(n.eye); n.eye.connect(limit);
+  loop(noise(3, () => Math.random() * 2 - 1), n.hiss); let pop = 0; loop(noise(4, () => { if (Math.random() < 0.00022) pop = (Math.random() * 2 - 1) * (Math.random() < 0.12 ? 1 : 0.35); return pop *= 0.8; }), n.pops);
+  n.hiss.gain.value = n.pops.gain.value = n.out.gain.value = n.wet.gain.value = n.dirt.gain.value = 0; n.eye.fftSize = 8192; n.eye.minDecibels = -82; n.eye.maxDecibels = -20; n.eye.smoothingTimeConstant = 0.6; n.seen = new Uint8Array(n.eye.frequencyBinCount);
+  return n;
+}
+/** A kick on the beat, a brush in between, and a bass note under the tune. */
+function groove(i) {
+  const { ctx } = audio, t = ctx.currentTime + 0.02, to = room.bus;
+  const hit = (type, from, end, len, v) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(end, t + len * 0.5); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + len); o.connect(g); g.connect(to); o.start(t); o.stop(t + len + 0.05); };
+  pluck(ctx, TUNE[i % TUNE.length], [to]);
+  if (i % 4 === 0) hit('sine', 130, 46, 0.3, 0.55);
+  if (i % 4 === 0 || i % 8 === 3) { const f = 440 * 2 ** ((TUNE[Math.floor(i / 8) * 8 % TUNE.length] - 81) / 12); hit('triangle', f, f * 0.999, 0.8, 0.26); }
+  if (i % 2) { const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6500; s.buffer = brush = brush || (() => { const b = ctx.createBuffer(1, ctx.sampleRate * 0.12, ctx.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / d.length) ** 4; return b; })(); g.gain.value = i % 4 === 1 ? 0.10 : 0.16; s.connect(f); f.connect(g); g.connect(to); s.start(t); }
+}
+let brush = null;
+/** Moves the music into a place; null stops it. */
+function visit(name) {
+  const was = vibe; vibe = name; [...$('pills').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.vibe === name));
+  if (!name) { clearInterval(drum); if (room) room.out.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.12); return; }
+  if (turning) listen(false);
+  room = room || buildVibes(); audio.ctx.resume();
+  const v = VIBES[name], n = room, t = audio.ctx.currentTime, go = (p, x) => p.setTargetAtTime(x, t, 0.06);
+  go(n.hp.frequency, v.low); go(n.lp.frequency, v.high); go(n.lp2.frequency, Math.min(20000, v.high * 1.15)); go(n.lp.Q, v.q); go(n.wet.gain, v.wet); go(n.dry.gain, v.dry); go(n.depth.gain, v.wow); go(n.dirt.gain, v.dirt); go(n.clean.gain, 1 - v.dirt * 0.85); go(n.hiss.gain, v.hiss); go(n.pops.gain, v.pops); go(n.loud.gain, v.loud);
+  n.out.gain.setTargetAtTime(0.8, t, 0.1);
+  if (!was) { beat = 0; clearInterval(drum); drum = setInterval(() => groove(beat++), 280); drawBars(); }
+}
+Object.keys(VIBES).forEach(name => { const b = document.createElement('button'); b.textContent = name; b.dataset.vibe = name; b.setAttribute('aria-pressed', false); b.onclick = () => visit(vibe === name ? null : name); $('pills').append(b); });
+
+let frame = 0;
+const heights = Array.from({ length: 44 }, () => 0);
+function drawBars() {
+  const c = $('bars'), d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth * d, h = c.clientHeight * d; if (!w) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'), n = heights.length, side = 26 * d, step = (w - side * 2) / n; g.clearRect(0, 0, w, h);
+  if (room && vibe) room.eye.getByteFrequencyData(room.seen);
+  const hz = room ? audio.ctx.sampleRate / room.eye.fftSize : 1; let most = 0;
+  g.fillStyle = 'rgba(255,241,207,.88)'; g.beginPath();
+  heights.forEach((was, i) => {
+    // At rest: a low, calm hill, so the picture isn't empty.
+    const rest = 0.05 + 0.09 * Math.sin(Math.PI * (i + 0.5) / n) ** 2; let to = rest;
+    if (vibe && room) { const a = 38 * (15000 / 38) ** (i / n), b = 38 * (15000 / 38) ** ((i + 1) / n); let v = 0; for (let k = Math.max(1, Math.floor(a / hz)); k <= Math.max(1, Math.floor(b / hz)); k++) v = Math.max(v, room.seen[k] || 0); to = Math.max(0.02, (v / 255) ** 1.7 * 1.05); }
+    heights[i] = to > was ? to : was + (to - was) * 0.14; most = Math.max(most, Math.abs(heights[i] - to));
+    const tall = Math.max(4 * d, Math.min(1, heights[i]) * (h - 44 * d)), bw = step * 0.66; g.roundRect(side + i * step + (step - bw) / 2, h - 22 * d - tall, bw, tall, bw / 2);
+  });
+  g.fill();
+  cancelAnimationFrame(frame); if (vibe || most > 0.004) frame = requestAnimationFrame(drawBars); // never two at once
+}
+new IntersectionObserver(([e]) => { if (!e.isIntersecting && vibe) visit(null); }).observe(document.querySelector('.stage'));
+
 // ---------------- begin ----------------
-function resize() { measure(); stars(); grind(); place(wall.clientWidth * 0.5 - lens.offsetWidth * 0.5, wall.clientHeight * 0.5 - lens.offsetHeight * 0.5); paint(); }
+function resize() { measure(); stars(); grind(); drawBars(); place(wall.clientWidth * 0.5 - lens.offsetWidth * 0.5, wall.clientHeight * 0.5 - lens.offsetHeight * 0.5); paint(); }
 addEventListener('scroll', ask, { passive: true });
 let wide = 0; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; resize(); } else { measure(); ask(); } });
 addEventListener('load', () => { wide = innerWidth; resize(); });
