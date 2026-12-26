@@ -1,5 +1,5 @@
-// Where the installer is: on GitHub, in the "v3.8.0" release of the repository that this page is served from; on this PC, next to the website folder.
-const FILE = 'Moontune-Setup-3.8.0.exe', RELEASE = 'v3.8.0';
+// Where the installer is: on GitHub, in the "v3.8.1" release of the repository that this page is served from; on this PC, next to the website folder.
+const FILE = 'Moontune-Setup-3.8.1.exe', RELEASE = 'v3.8.1';
 const installer = (host, path) => host.endsWith('.github.io')
   ? `https://github.com/${host.split('.')[0]}/${path.split('/')[1] || host}/releases/download/${RELEASE}/${FILE}`
   : `../${FILE}`;
