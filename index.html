@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moontune, a music player for Windows</title>
-<meta name="description" content="Moontune is a music player for Windows. It plays YouTube Music and the songs on your PC, in a window made of liquid glass.">
+<title>Moontune, a music player for Windows and Android</title>
+<meta name="description" content="Moontune is a music player for Windows and Android. It plays YouTube Music and your own songs, behind liquid glass.">
 <meta name="theme-color" content="#1a1448">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/Inter-800.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=381">
+<link rel="stylesheet" href="style.css?v=390">
 </head>
 <body>
 
@@ -28,10 +28,11 @@
 <section id="dusk" data-title="Dusk" data-cover="6">
   <div class="opening">
     <h1>Put your headphones on. We'll dim the sky.</h1>
-    <p class="lead">Moontune is a music player for Windows. It plays YouTube Music and the songs on your PC, in a window made of glass that takes its colours from whatever is playing.</p>
+    <p class="lead">Moontune is a music player for Windows and Android. It plays YouTube Music and your own songs, behind glass that takes its colours from whatever is playing.</p>
     <div class="actions">
       <a class="button" data-download>Download for Windows</a>
-      <span class="small">214 MB, 64-bit Windows</span>
+      <a class="button second" data-android>Get it for Android</a>
+      <span class="small">214 MB for 64-bit Windows, 5 MB for Android 11 and newer</span>
     </div>
   </div>
   <img class="window" src="img/app.webp" width="1440" height="908" alt="Moontune playing a song called Neon Orchard. The whole window is tinted magenta and violet like the song's cover.">
@@ -111,6 +112,21 @@
   </div>
 </section>
 
+<section id="pocket" data-title="Walking home" data-cover="6">
+  <div class="text">
+    <h2>Now it fits in your pocket</h2>
+    <p>Moontune for Android is an app of its own, made for a phone. Swipe the cover to change songs, slow them down with one tap, and keep listening with the screen off.</p>
+    <p>Put it on your home screen, use it in the car with Android Auto, or bring your playlists over from another app.</p>
+    <a class="button" data-android>Download for Android</a>
+    <p class="small">5 MB, for Android 11 and newer. It's brand new, so tell us if something acts up.</p>
+  </div>
+  <div class="phones">
+    <img src="img/phone-library.jpg" width="576" height="1280" loading="lazy" alt="The library on a phone: liked songs, downloads, and playlists as large covers.">
+    <img src="img/phone-player.jpg" width="576" height="1280" loading="lazy" alt="The player on a phone, with a large violet cover and a row of buttons for speed, pitch and reverb.">
+    <img src="img/phone-lyrics.jpg" width="576" height="1280" loading="lazy" alt="Lyrics on a phone. The line being sung glows.">
+  </div>
+</section>
+
 <section id="hours" data-title="Small hours" data-cover="1">
   <h2>And the everyday things</h2>
   <dl>
@@ -125,12 +141,19 @@
 
 <section id="dawn" data-title="Dawn" data-cover="10">
   <h2>One more song. Then sleep. Probably.</h2>
-  <a class="button" data-download>Download Moontune 3.8.1</a>
-  <p class="small">214 MB, for 64-bit Windows. Tested on Windows 11.</p>
+  <div class="actions"><a class="button" data-download>Download 3.8.1 for Windows</a><a class="button" data-android>Download 1.0 for Android</a></div>
+  <p class="small">214 MB for 64-bit Windows, tested on Windows 11. 5 MB for Android 11 and newer.</p>
+  <h3>On Windows</h3>
   <ol>
     <li>Open the file you downloaded.</li>
     <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>. It says that because the installer isn't signed. Only do this if you got the file from someone you trust.</li>
     <li>Click through, press <b>Finish</b>, and Moontune opens.</li>
+  </ol>
+  <h3>On Android</h3>
+  <ol>
+    <li>Open this page on your phone, download the file and open it.</li>
+    <li>Your phone asks whether your browser may install apps, because Moontune isn't in the Play Store. Allow it, then go back. Only do this if you got the link from someone you trust.</li>
+    <li>Press <b>Install</b>. After that, Moontune looks for new versions by itself and asks before it installs one.</li>
   </ol>
   <footer>
     <p>Made by friends, for friends. Moontune isn't connected to YouTube or Google. The songs, artists and covers on this page are made up.</p>
@@ -156,6 +179,6 @@
   <feDisplacementMap in="soft" in2="map" scale="74" xChannelSelector="R" yChannelSelector="G"/>
 </filter></svg>
 
-<script src="script.js?v=381"></script>
+<script src="script.js?v=390"></script>
 </body>
 </html>

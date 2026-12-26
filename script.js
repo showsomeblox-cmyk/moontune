@@ -1,15 +1,20 @@
 // Where the installer is: on GitHub, in the "v3.8.1" release of the repository that this page is served from; on this PC, next to the website folder.
 const FILE = 'Moontune-Setup-3.8.1.exe', RELEASE = 'v3.8.1';
-const installer = (host, path) => host.endsWith('.github.io')
-  ? `https://github.com/${host.split('.')[0]}/${path.split('/')[1] || host}/releases/download/${RELEASE}/${FILE}`
-  : `../${FILE}`;
-const DOWNLOAD = installer(location.hostname, location.pathname);
+// The Android app sits in the same release: the newest one is where both apps look for updates.
+const ANDROID = 'Moontune-Android-1.0.apk';
+const installer = (host, path, file) => host.endsWith('.github.io')
+  ? `https://github.com/${host.split('.')[0]}/${path.split('/')[1] || host}/releases/download/${RELEASE}/${file}`
+  : `../${file}`;
+const DOWNLOAD = installer(location.hostname, location.pathname, FILE);
 
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 document.querySelectorAll('[data-download]').forEach(a => { a.href = DOWNLOAD; a.setAttribute('download', ''); });
+document.querySelectorAll('[data-android]').forEach(a => { a.href = installer(location.hostname, location.pathname, ANDROID); a.setAttribute('download', ''); });
+// On a phone, the phone's button comes first.
+if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('.actions').forEach(d => { const a = d.querySelector('[data-android]'), p = d.querySelector('[data-download]'); if (a && p) { d.prepend(a); if (a.classList.contains('second')) { a.classList.remove('second'); p.classList.add('second'); } } });
 
 // ---------------- the sky ----------------
 // Progress through the page, top and bottom colour of the sky, how much of a night it is.

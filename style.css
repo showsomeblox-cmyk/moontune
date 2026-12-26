@@ -98,6 +98,15 @@ section { padding: 0 var(--gutter); max-width: 1440px; margin: 0 auto 26vh }
 .cards img { border-radius: clamp(10px, 1.4vw, 20px); box-shadow: 0 30px 70px rgba(6, 4, 30, .5) }
 .cards img:nth-child(even) { translate: 0 34px }
 
+/* ---- the phone ---- */
+.button.second { background: rgba(255, 255, 255, .12); color: var(--text); box-shadow: inset 1px 1px 1px rgba(255, 255, 255, .42), inset -1px -1px 1px rgba(255, 255, 255, .16) }
+#pocket { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: clamp(32px, 6vw, 96px); align-items: center }
+.phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.6vw, 22px) }
+.phones img { border-radius: clamp(14px, 2.2vw, 30px); box-shadow: 0 30px 70px rgba(6, 4, 30, .6), 0 0 0 1px rgba(255, 255, 255, .16) }
+.phones img:nth-child(2) { translate: 0 -34px }
+#dawn h3 { font-weight: 800; font-size: 24px; letter-spacing: -.02em; margin-top: 22px }
+#dawn h3 + ol { margin-top: 0 }
+
 /* ---- 7, small hours ---- */
 dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 44px clamp(28px, 5vw, 72px); margin-top: 56px }
 dt { font-weight: 800; font-size: 24px; letter-spacing: -.02em; line-height: 1.25; margin-bottom: 6px }
@@ -141,8 +150,9 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; bord
   body { font-size: 17px }
   section { margin-bottom: 20vh }
   #dusk { padding-top: 33vh }
-  #glass, #orbit, #vibes { grid-template-columns: 1fr }
+  #glass, #orbit, #vibes, #pocket { grid-template-columns: 1fr }
   .text { max-width: none }
+  .phones { margin-top: 40px }
   .cards { grid-template-columns: 1fr 1fr }
   .lens { width: 236px; height: 100px; padding: 0 34px }
   .lens strong { font-size: 19px }
