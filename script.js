@@ -1,7 +1,7 @@
 // Where the installer is: on GitHub, in the "v3.8.1" release of the repository that this page is served from; on this PC, next to the website folder.
 const FILE = 'Moontune-Setup-3.8.1.exe', RELEASE = 'v3.8.1';
 // The Android app sits in the same release: the newest one is where both apps look for updates.
-const ANDROID = 'Moontune-Android-1.0.apk';
+const ANDROID = 'Moontune-Android-1.1.apk';
 const installer = (host, path, file) => host.endsWith('.github.io')
   ? `https://github.com/${host.split('.')[0]}/${path.split('/')[1] || host}/releases/download/${RELEASE}/${file}`
   : `../${file}`;
